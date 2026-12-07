@@ -36,7 +36,7 @@ app.set("io",io)
 
 const port=process.env.PORT || 5000
 app.use(cors({
-    origin:"http://localhost:5173",
+    origin:"https://food-delivery-app-1-7cwe.onrender.com",
     credentials:true
 }))
 app.use(express.json())
