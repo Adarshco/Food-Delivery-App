@@ -36,26 +36,44 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.options(/.*/, cors(corsOptions));
 
+app.use(express.json());
+app.use(cookieParser());
+
+// Backend health check
+app.get("/", (req, res) => {
+  res.status(200).send("Food Delivery Backend is Running Successfully");
+});
+
+// Socket.IO
 const io = new Server(server, {
   cors: corsOptions,
 });
 
 app.set("io", io);
 
-app.use(express.json());
-app.use(cookieParser());
-
+// API Routes
 app.use("/api/auth", authRouter);
 app.use("/api/user", userRouter);
 app.use("/api/shop", shopRouter);
 app.use("/api/item", itemRouter);
 app.use("/api/order", orderRouter);
 
+// Socket Handler
 socketHandler(io);
 
 const port = process.env.PORT || 5000;
 
-server.listen(port, async () => {
-  await connectDb();
-  console.log(`Server started at ${port}`);
-});
+const startServer = async () => {
+  try {
+    await connectDb();
+
+    server.listen(port, () => {
+      console.log(`Server started at ${port}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error);
+    process.exit(1);
+  }
+};
+
+startServer();
